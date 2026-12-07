@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0f14" />
+<title>Navee GT5 Max</title>
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="./icon.svg" />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <h1>Navee GT5 Max</h1>
+  </div>
+  <div class="conn">
+    <span id="conn-dot" class="dot" data-state="idle"></span>
+    <span id="conn-text">Sin conectar</span>
+  </div>
+</header>
+
+<main>
+  <section id="lock-card" class="lock-card" data-locked="0">
+    <div class="lock-state-row">
+      <span class="lock-icon" aria-hidden="true"></span>
+      <span id="lock-state">—</span>
+    </div>
+    <div class="lock-buttons">
+      <button id="btn-unlock" class="big unlock" disabled>Desbloquear</button>
+      <button id="btn-lock" class="big lock" disabled>Bloquear</button>
+    </div>
+  </section>
+
+  <section class="connect-row">
+    <button id="btn-connect" class="primary">Conectar</button>
+    <button id="btn-disconnect" class="ghost" disabled>Desconectar</button>
+    <button id="btn-refresh" class="ghost" disabled>Actualizar</button>
+  </section>
+
+  <section class="tiles">
+    <div class="tile" id="tile-battery" hidden><span class="tl">Batería</span><span class="tv" id="tv-battery">—</span></div>
+    <div class="tile" id="tile-speed" hidden><span class="tl">Velocidad</span><span class="tv" id="tv-speed">—</span></div>
+    <div class="tile" id="tile-max" hidden><span class="tl">Máx.</span><span class="tv" id="tv-max">—</span></div>
+    <div class="tile" id="tile-odo" hidden><span class="tl">Kilómetros</span><span class="tv" id="tv-odo">—</span></div>
+    <div class="tile" id="tile-fw" hidden><span class="tl">Firmware</span><span class="tv" id="tv-fw">—</span></div>
+    <div class="tile wide" id="tile-sn" hidden><span class="tl">Nº de serie</span><span class="tv" id="tv-sn">—</span></div>
+  </section>
+
+  <section class="advanced">
+    <button id="adv-toggle" class="link">Avanzado ▾</button>
+    <div id="adv-box" class="adv-box" hidden>
+      <p class="muted">
+        Para bloquear/desbloquear y ver el estado no suele hacer falta identificarse.
+        Solo si tu patín está vinculado a una cuenta Navee y rechaza las órdenes,
+        escribe aquí el <strong>id numérico de tu cuenta</strong> Navee.
+      </p>
+      <label for="uid-in">Id de cuenta (opcional)</label>
+      <input id="uid-in" inputmode="numeric" placeholder="p. ej. 123456789" />
+    </div>
+  </section>
+
+  <section class="logwrap">
+    <div class="loghead">
+      <span>Registro</span>
+      <button id="btn-clearlog" class="link">Limpiar</button>
+    </div>
+    <div id="log" class="log" aria-live="polite"></div>
+  </section>
+
+  <p class="footnote">
+    Controla tu propio patín. No sube la velocidad ni toca el firmware.
+    Todo ocurre en tu navegador; nada se envía a ningún servidor.
+  </p>
+</main>
+
+<script src="./app.js"></script>
+</body>
+</html>
