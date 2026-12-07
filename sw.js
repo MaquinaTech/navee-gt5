@@ -1,6 +1,6 @@
 // Offline cache so the app opens and works without a network connection.
 // All scooter communication is Bluetooth and never touches the network anyway.
-const CACHE = 'navee-gt5-v2';
+const CACHE = 'navee-gt5-v3';
 const ASSETS = [
   './',
   './index.html',

@@ -60,6 +60,7 @@ let phase2Sent = false;
 let rx = [];
 let statusTimer = null;
 let reconnectWanted = false;
+let everConnected = false;
 let lastLock = null;
 
 // ---- tiny DOM helpers ----
@@ -199,6 +200,7 @@ async function openGatt() {
   await notifyCh.startNotifications();
   notifyCh.addEventListener('characteristicvaluechanged', onNotify);
   connected = true;
+  everConnected = true;
   authed = false;
   phase2Sent = false;
   rx = [];
@@ -237,7 +239,9 @@ function onDisconnected() {
   setStatus('idle', 'Desconectado');
   refreshButtons();
   log('Disconnected.');
-  if (reconnectWanted && device) autoReconnect();
+  // Only auto-reconnect after a session that was actually working, so a failed first
+  // connect doesn't spawn a reconnect loop that fights openGatt's own retry.
+  if (reconnectWanted && everConnected && device) autoReconnect();
 }
 
 async function autoReconnect() {
