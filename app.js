@@ -155,18 +155,47 @@ async function connect() {
   }
 }
 
+// One attempt at the whole GATT handshake: connect, find the service and the two
+// characteristics. Throws on any failure so the caller can retry.
+async function gattOnce() {
+  const server = await device.gatt.connect();
+  await sleep(400); // let Android finish service discovery before we ask
+  let service = null;
+  for (let i = 0; i < 6 && !service; i++) {
+    try { service = await server.getPrimaryService(SERVICE); }
+    catch (e) { await sleep(400); }
+  }
+  if (!service) throw new Error('service-not-found');
+  const w = await service.getCharacteristic(WRITE_CHAR);
+  const n = await service.getCharacteristic(NOTIFY_CHAR);
+  return { w, n };
+}
+
 async function openGatt() {
   log('Connecting to ' + (device.name || 'device') + '…');
   setStatus('connecting', 'Conectando…');
-  const server = await device.gatt.connect();
-  let service = null;
-  for (let i = 0; i < 5 && !service; i++) {
-    try { service = await server.getPrimaryService(SERVICE); }
-    catch (e) { await sleep(300); }
+  // "GATT operation failed for unknown reason" on Android is usually transient (the scooter
+  // was still held by another connection, or discovery raced). Retry a few times with a clean
+  // disconnect between tries before giving up.
+  let chars = null, lastErr = null;
+  for (let attempt = 1; attempt <= 4 && !chars; attempt++) {
+    try {
+      chars = await gattOnce();
+    } catch (e) {
+      lastErr = e;
+      log('Connect attempt ' + attempt + ' failed: ' + (e && e.message || e));
+      try { if (device.gatt && device.gatt.connected) device.gatt.disconnect(); } catch (_) {}
+      if (attempt < 4) { setStatus('connecting', 'Reintentando… (' + attempt + ')'); await sleep(700 * attempt); }
+    }
   }
-  if (!service) throw new Error('Navee service not found');
-  writeCh = await service.getCharacteristic(WRITE_CHAR);
-  notifyCh = await service.getCharacteristic(NOTIFY_CHAR);
+  if (!chars) {
+    setStatus('idle', 'Sin conectar');
+    log('No se pudo conectar. Cierra del todo la app oficial de Navee, apaga/enciende el patín y vuelve a intentarlo. Si el patín aparece emparejado en los ajustes Bluetooth del móvil, pulsa "Olvidar" y reintenta.');
+    throw lastErr || new Error('gatt-failed');
+  }
+  const writeChLocal = chars.w, notifyChLocal = chars.n;
+  writeCh = writeChLocal;
+  notifyCh = notifyChLocal;
   await notifyCh.startNotifications();
   notifyCh.addEventListener('characteristicvaluechanged', onNotify);
   connected = true;
